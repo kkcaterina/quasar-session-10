@@ -1,92 +1,58 @@
+<script setup>
+import { ref } from 'vue'
+import { onMounted } from 'vue'
+import { useStudentsStore } from '../stores/students'
+import { useAuthStore } from '../stores/auth'
+import { useRouter } from 'vue-router'
+
+const store = useStudentsStore()
+onMounted(() => store.loadStudents())
+
+const leftDrawerOpen = ref(false)
+
+const links = [
+  { label: 'Главная', icon: 'home', to: '/', exact: true },
+  { label: 'Студенты', icon: 'people', to: '/students' },
+  { label: 'О курсе', icon: 'info', to: '/about' },
+]
+
+const auth = useAuthStore()
+const router = useRouter()
+
+function onLogout() {
+  auth.logout()
+  router.push({ name: 'login' })
+}
+</script>
+
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+  <q-layout view="hHh lpR fFf">
+    <q-header elevated class="bg-primary text-white">
       <q-toolbar>
-        <q-btn
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        />
-
-        <q-toolbar-title> Quasar App </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
+        <q-btn flat round icon="menu" @click="leftDrawerOpen = !leftDrawerOpen" />
+        <q-toolbar-title>Управление студентами</q-toolbar-title>
+        <q-btn v-if="auth.isAuthenticated" flat label="Выйти" @click="onLogout" />
       </q-toolbar>
     </q-header>
-
     <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
       <q-list>
-        <q-item-label header> Essential Links </q-item-label>
-
-        <EssentialLink
-          v-for="link in linksList"
-          :key="link.label"
-          v-bind="link"
-        />
+        <q-item v-for="link in links" :key="link.label" clickable v-ripple :to="link.to" :exact="link.exact"
+          active-class="text-primary">
+          <q-item-section avatar>
+            <q-icon :name="link.icon" />
+          </q-item-section>
+          <q-item-section>{{ link.label }}</q-item-section>
+        </q-item>
       </q-list>
     </q-drawer>
-
     <q-page-container>
+      <q-banner v-if="store.error" class="bg-red-1 text-negative">
+        {{ store.error }}
+        <template #action>
+          <q-btn flat label="Обновить данные" :disable="store.busy" @click="store.loadStudents()" />
+        </template>
+      </q-banner>
       <router-view />
     </q-page-container>
   </q-layout>
 </template>
-
-<script setup>
-import { ref } from 'vue'
-import EssentialLink from '@/components/EssentialLink.vue'
-
-const linksList = [
-  {
-    label: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev'
-  },
-  {
-    label: 'GitHub',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework'
-  },
-  {
-    label: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev'
-  },
-  {
-    label: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev'
-  },
-  {
-    label: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev'
-  },
-  {
-    label: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev'
-  },
-  {
-    label: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev'
-  }
-]
-
-const leftDrawerOpen = ref(false)
-
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
-}
-</script>

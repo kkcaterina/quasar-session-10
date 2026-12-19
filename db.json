@@ -1,0 +1,30 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "Анна Смирнова",
+      "grade": 87,
+      "group": "ИВТ-101",
+      "enrollmentDate": "2024-09-01",
+      "status": "active",
+      "expelledReason": ""
+    },
+    {
+      "id": 2,
+      "name": "Игорь Петров",
+      "grade": 72,
+      "group": "ИВТ-102",
+      "enrollmentDate": "2023-09-01",
+      "status": "leave",
+      "expelledReason": ""
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "username": "teacher",
+      "password": "12345",
+      "name": "Преподаватель"
+    }
+  ]
+}

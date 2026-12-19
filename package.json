@@ -19,10 +19,13 @@
     "lint:check": "oxfmt --check && oxlint",
     "dev": "quasar dev",
     "build": "quasar build",
-    "postinstall": "quasar prepare --silent"
+    "postinstall": "quasar prepare --silent",
+    "api": "json-server --watch db.json --port 3000"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
+    "@vueuse/core": "^15.1.0",
+    "axios": "^1.22.0",
     "pinia": "^4.0.2",
     "quasar": "^2.36.0",
     "vue": "^3.5.22",
@@ -31,6 +34,7 @@
   "devDependencies": {
     "@quasar/app-vite": "^3.10.4",
     "autoprefixer": "^10.4.27",
+    "json-server": "^0.17.4",
     "oxfmt": "^0.x",
     "oxlint": "^1.x",
     "postcss": "^8.5.8"
