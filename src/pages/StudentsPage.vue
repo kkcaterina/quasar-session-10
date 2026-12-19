@@ -82,11 +82,11 @@ function confirmIds(ids) {
 }
 
 function enrollmentLabel(status) {
-  return { active: "Активен", leave: "Академический отпуск", expelled: "Отчислен" }[status];
+  return { active: "Активен", leave: "Академический отпуск", expelled: "Отчислен" }[status] || '—';
 }
 
 function enrollmentColor(status) {
-  return { active: "positive", leave: "warning", expelled: "negative" }[status];
+  return { active: "positive", leave: "orange", expelled: "negative" }[status] || 'blue-grey';
 }
 </script>
 
@@ -96,7 +96,40 @@ function enrollmentColor(status) {
       <div class="text-h5">Студенты</div><q-space />
       <q-badge color="primary">Средний балл: {{ average }}</q-badge>
     </div>
-    <q-table title="Список студентов" :rows="students" :columns="columns" row-key="id" :filter="filter"
+    <template v-if="$q.screen.xs">
+      <div class="row q-gutter-sm q-mb-sm">
+        <q-btn flat icon="refresh" aria-label="Обновить" :disable="busy" @click="selected = []; store.loadStudents()" />
+        <q-btn v-if="selected.length" flat color="negative" icon="delete" :label="`Удалить (${selected.length})`"
+          :disable="busy || !loaded" @click="confirmDeleteSelected" />
+        <q-space />
+        <q-btn color="primary" icon="add" label="Добавить" :disable="busy || !loaded" @click="openAdd" />
+      </div>
+      <q-list bordered separator class="rounded-borders">
+        <q-item v-for="s in students" :key="s.id" clickable v-ripple :to="{ name: 'student', params: { id: s.id } }">
+          <q-item-section>
+            <q-item-label>{{ s.name }}</q-item-label>
+            <q-item-label caption>
+              {{ s.group }} · {{ enrollmentLabel(s.status) }}
+            </q-item-label>
+          </q-item-section>
+          <q-item-section side>
+            <q-badge :label="s.grade" :color="s.grade >= PASS_GRADE ? 'positive' : 'negative'" />
+          </q-item-section>
+          <q-item-section side>
+            <q-btn flat round dense icon="edit" color="primary" aria-label="Редактировать" :disable="busy || !loaded"
+              @click.stop.prevent="openEdit(s)" />
+            <q-btn flat round dense icon="delete" color="negative" aria-label="Удалить" :disable="busy || !loaded"
+              @click.stop.prevent="confirmDelete(s)" />
+          </q-item-section>
+        </q-item>
+        <q-item v-if="!students.length">
+          <q-item-section class="text-grey">
+            {{ loaded ? 'Студентов нет' : 'Данные не загружены' }}
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </template>
+    <q-table v-else title="Список студентов" :rows="students" :columns="columns" row-key="id" :filter="filter"
       v-model:pagination="pagination" :rows-per-page-options="[5, 10, 20]" selection="multiple"
       v-model:selected="selected" :loading="loading" flat bordered
       :no-data-label="loaded ? 'Студентов нет' : 'Данные не загружены'">
@@ -114,7 +147,7 @@ function enrollmentColor(status) {
       </template>
       <template #body-cell-enrollmentStatus="props">
         <q-td :props="props">
-          <q-badge :color="enrollmentColor(props.row.status)">
+          <q-badge :color="enrollmentColor(props.row.status)" text-color="black">
             {{ enrollmentLabel(props.row.status) }}
           </q-badge>
         </q-td>

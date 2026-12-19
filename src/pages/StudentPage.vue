@@ -1,11 +1,13 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
 import { useStudentsStore } from '../stores/students'
 import { PASS_GRADE } from '../constants'
 
 const route = useRoute()
 const router = useRouter()
+const $q = useQuasar()
 const store = useStudentsStore()
 
 const studentId = computed(() => Number(route.params.id))
@@ -54,20 +56,23 @@ function enrollmentLabel(status) {
 function enrollmentColor(status) {
   return {
     active: 'positive',
-    leave: 'warning',
+    leave: 'orange',
     expelled: 'negative',
-  }[status] || 'grey'
+  }[status] || 'blue-grey'
 }
 </script>
 
 <template>
   <q-page padding>
-    <q-btn flat icon="arrow_back" label="Назад к списку" :to="{ name: 'students' }" class="q-mb-md" />
-    <q-spinner v-if="store.loading || !store.loaded" color="primary" size="40px" />
+    <q-btn flat icon="arrow_back" label="Назад к списку"
+      :to="{ name: 'students' }" class="q-mb-md" />
+    <q-spinner v-if="store.loading || !store.loaded"
+      :color="$q.dark.isActive ? 'white' : 'primary'" size="40px" />
     <q-card v-else-if="student" flat bordered>
       <q-card-section>
         <div class="text-h5 q-mb-sm">{{ student.name }}</div>
-        <q-tabs v-model="tab" align="justify" active-color="primary" indicator-color="primary" class="text-grey-8">
+        <q-tabs v-model="tab" align="justify" active-color="primary"
+          indicator-color="primary" class="text-grey-7">
           <q-tab name="info" icon="info" label="Информация" />
           <q-tab name="history" icon="history" label="История изменений" />
         </q-tabs>
@@ -76,12 +81,12 @@ function enrollmentColor(status) {
           <q-tab-panel name="info" class="q-pa-md">
             <p>ID: {{ student.id }}</p>
             <p>Оценка: {{ student.grade }}</p>
-            <q-badge :color="student.grade >= PASS_GRADE ? 'positive' : 'negative'">
+            <q-badge :color="student.grade >= PASS_GRADE ? 'positive' : 'negative'" text-color="black">
               {{ student.grade >= PASS_GRADE ? 'Сдал' : 'Не сдал' }}
             </q-badge>
             <div class="text-subtitle1">Группа: {{ student.group }}</div>
             <div class="text-subtitle1">Дата поступления: {{ student.enrollmentDate }}</div>
-            <q-badge :color="enrollmentColor(student.status)">
+            <q-badge :color="enrollmentColor(student.status)" text-color="black">
               {{ enrollmentLabel(student.status) }}
             </q-badge>
             <div v-if="student.status === 'expelled'" class="text-caption text-negative">
@@ -104,7 +109,7 @@ function enrollmentColor(status) {
         </q-tab-panels>
       </q-card-section>
     </q-card>
-    <q-banner v-else class="bg-negative text-white">
+    <q-banner v-else class="bg-red-10 text-white">
       Студент с ID {{ route.params.id }} не найден.
     </q-banner>
   </q-page>

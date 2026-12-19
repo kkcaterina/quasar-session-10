@@ -4,8 +4,10 @@ import { onMounted } from 'vue'
 import { useStudentsStore } from '../stores/students'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
+import { useUiStore } from '../stores/ui'
 
 const store = useStudentsStore()
+const ui = useUiStore()
 onMounted(() => store.loadStudents())
 
 const leftDrawerOpen = ref(false)
@@ -31,6 +33,33 @@ function onLogout() {
       <q-toolbar>
         <q-btn flat round icon="menu" @click="leftDrawerOpen = !leftDrawerOpen" />
         <q-toolbar-title>Управление студентами</q-toolbar-title>
+        <q-btn flat round icon="brightness_6">
+          <q-menu>
+            <q-list style="min-width: 160px">
+              <q-item clickable v-close-popup @click="ui.setThemeMode('light')">
+                <q-item-section avatar><q-icon name="light_mode" /></q-item-section>
+                <q-item-section>Светлая</q-item-section>
+                <q-item-section side v-if="ui.themeMode === 'light'">
+                  <q-icon name="check" color="primary" />
+                </q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup @click="ui.setThemeMode('dark')">
+                <q-item-section avatar><q-icon name="dark_mode" /></q-item-section>
+                <q-item-section>Тёмная</q-item-section>
+                <q-item-section side v-if="ui.themeMode === 'dark'">
+                  <q-icon name="check" color="primary" />
+                </q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup @click="ui.setThemeMode('auto')">
+                <q-item-section avatar><q-icon name="brightness_auto" /></q-item-section>
+                <q-item-section>Системная</q-item-section>
+                <q-item-section side v-if="ui.themeMode === 'auto'">
+                  <q-icon name="check" color="primary" />
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
+        </q-btn>
         <q-btn v-if="auth.isAuthenticated" flat label="Выйти" @click="onLogout" />
       </q-toolbar>
     </q-header>
